@@ -48,6 +48,18 @@ x-init-ollama: &init-ollama
     - "sleep 3; ollama pull llama3.2"
 
 services:
+  backend:
+    build:
+      context: ./backend
+    container_name: fastapi-backend
+    hostname: backend
+    networks: [ 'demo' ]
+    restart: unless-stopped
+    ports:
+      - 8000:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
   postgres:
     image: postgres:16-alpine
     hostname: postgres
@@ -92,6 +104,8 @@ services:
     restart: unless-stopped
     ports:
       - 5678:5678
+    environment:
+      - N8N_RESTRICT_FILE_ACCESS_TO=
     volumes:
       - n8n_storage:/home/node/.n8n
       - ./n8n/demo-data:/demo-data
